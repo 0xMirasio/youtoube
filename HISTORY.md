@@ -32,3 +32,7 @@ Icône de profil : photo du compte dans l'en-tête ; au toucher, photo, nom, adr
 - Accueil différent des abonnements : recommandations YouTube si des cookies de compte sont installés,
   sinon sélection aléatoire (tendances, chaînes regardées, thèmes).
 - `scripts/get_cookies.py` : export des cookies YouTube de Firefox (local ou VPS).
+
+## 1.0.5
+
+Le lecteur s'adapte à la hauteur de l'écran : la barre du bas (dont le bouton plein écran) reste visible.

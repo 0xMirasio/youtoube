@@ -63,7 +63,8 @@ h2 { font-size:17px; padding:16px 12px 4px; }
 
 /* ---------- watch + player ---------- */
 #watch { position:fixed; inset:0; z-index:40; background:var(--bg); display:flex; flex-direction:column; padding-top:var(--st); }
-#player { position:relative; width:100%; aspect-ratio:16/9; background:#000; flex:none; }
+/* never taller than the visible screen (landscape phone, wide window): the bottom controls stay reachable */
+#player { position:relative; width:100%; aspect-ratio:16/9; max-height:calc(75vh - var(--st)); max-height:calc(75dvh - var(--st)); background:#000; flex:none; }
 #video { width:100%; height:100%; object-fit:contain; display:block; }
 #gesture { position:absolute; inset:0; touch-action:none; }
 #controls { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; background:#0007; opacity:0; pointer-events:none; transition:opacity .2s; }
@@ -112,7 +113,7 @@ h2 { font-size:17px; padding:16px 12px 4px; }
 #watch.mini #details { display:none; }
 
 #watch.full { padding:0; z-index:60; background:#000; }
-#watch.full #player { position:fixed; inset:0; width:100%; height:100%; aspect-ratio:auto; }
+#watch.full #player { position:fixed; inset:0; width:100%; height:100%; max-height:none; aspect-ratio:auto; }
 #watch.full #details { display:none; }
 #watch.full #bar { bottom:calc(46px + var(--sb)); left:16px; right:16px; opacity:0; }
 #watch.full #player.ui #bar { opacity:1; }
