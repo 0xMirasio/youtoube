@@ -1,5 +1,5 @@
 """Youtoube: single-user, ad-free mobile video web app."""
-import base64, gzip, hashlib, ipaddress, json, mimetypes, os, re, secrets, sqlite3, struct, threading, time
+import base64, gzip, hashlib, ipaddress, json, mimetypes, os, random, re, secrets, sqlite3, struct, threading, time
 import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -161,8 +161,7 @@ def account():
         if not items:
             return {}
         snippet = items[0]["snippet"]
-        return {"name": snippet["title"], "avatar": snippet["thumbnails"]["default"]["url"],
-                "channelId": items[0]["id"]}
+        return {"name": snippet["title"], "avatar": snippet["thumbnails"]["default"]["url"]}
     try:
         data = cached("account", 3600, load)
     except Exception:
@@ -182,8 +181,8 @@ def ydl(url, **opts):
         return y.extract_info(url, download=False)
 
 
-def flat(url, limit=30):
-    info = ydl(url, extract_flat="in_playlist", playlistend=limit)
+def flat(url, limit=30, **opts):
+    info = ydl(url, extract_flat="in_playlist", playlistend=limit, **opts)
     out = []
     for e in info.get("entries") or []:
         if e and ID_RE.match(e.get("id") or ""):
@@ -243,32 +242,44 @@ def popular():
     return cached("popular", 1800, load)
 
 
-def home():
-    videos = [v for v in sub_feed() if not v["short"]][:40]
+TOPICS = ["musique", "jeux vidéo", "actualités", "humour", "sport", "science", "cuisine", "documentaire",
+          "technologie", "voyage", "cinéma", "bricolage"]
+
+
+def recommended():
+    """YouTube's own home page. It needs the cookies of a signed-in account."""
+    if not COOKIES.is_file() or "LOGIN_INFO" not in COOKIES.read_text("utf-8", "ignore"):
+        return []
+    try:
+        return flat(":ytrec", 60, cookiefile=str(COOKIES))[1]
+    except yt_dlp.utils.DownloadError as e:
+        print(f"recommendations unavailable: {e}")
+        return []
+
+
+def discover():
+    """Fallback without cookies: popular videos, watched channels and random topics."""
+    videos = []
     if kv_get("tokens"):
         try:
-            other = popular()
+            videos = popular()
         except HttpError:
-            other = []
-    else:
-        rows = db("SELECT meta FROM history ORDER BY seen DESC LIMIT 20")
-        names = list(dict.fromkeys(filter(None, (json.loads(r["meta"]).get("channel") for r in rows))))[:3]
-        other = [v for name in (names or ["tendances france"]) for v in search(name)[:12 if names else 30]]
-    mixed, seen = [], set()
-    for i in range(max(len(videos), len(other))):
-        for v in videos[i:i + 1] + other[i:i + 1]:
-            if v["id"] not in seen:
-                seen.add(v["id"])
-                mixed.append(v)
-    return mixed
+            pass
+    rows = db("SELECT meta FROM history ORDER BY seen DESC LIMIT 30")
+    names = list(filter(None, {json.loads(r["meta"]).get("channel") for r in rows}))
+    queries = random.sample(names, min(2, len(names))) + random.sample(TOPICS, 3)
+    with ThreadPoolExecutor(5) as pool:
+        for found in pool.map(search, queries):
+            videos = videos + random.sample(found, min(8, len(found)))
+    random.shuffle(videos)
+    return videos
 
 
-def shorts():
-    own = [v for v in sub_feed() if v["short"]][:30]
-    # search results filtered on the "Shorts" type
-    extra = cached("shorts", 900, lambda: flat(
-        "https://www.youtube.com/results?search_query=%23shorts&sp=EgIQCQ%3D%3D", 40)[1])
-    return own + [v for v in extra if v["id"] not in {o["id"] for o in own}]
+def home():
+    def load():
+        videos = recommended() or discover()
+        return list({v["id"]: v for v in videos if not v["short"]}.values())
+    return cached("home", 300, load)
 
 
 def related(vid):
@@ -308,7 +319,7 @@ def comments(vid):
 
 # ---------------------------------------------------------------- playback
 def info(vid):
-    # Account cookies are only used here, for videos: never for search or feeds.
+    # Account cookies are used for videos and the home recommendations only.
     opts = {"cookiefile": str(COOKIES)} if COOKIES.is_file() else {}
     return cached("info:" + vid, 3 * 3600, lambda: ydl("https://www.youtube.com/watch?v=" + vid, **opts))
 
@@ -694,7 +705,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, body, "application/vnd.apple.mpegurl")
         arg = query.get("id", "")
         routes = {
-            "/api/home": home, "/api/shorts": shorts, "/api/library": library,
+            "/api/home": home, "/api/library": library,
             "/api/subscriptions": lambda: {"channels": subscriptions(), "videos": sub_feed()},
             "/api/search": lambda: search(query.get("q", "").strip()[:100] or "tendances"),
         }

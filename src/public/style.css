@@ -123,19 +123,9 @@ h2 { font-size:17px; padding:16px 12px 4px; }
   #watch.full.rotate #player { inset:auto; top:0; left:100vw; width:100vh; width:100dvh; height:100vw; transform-origin:0 0; transform:rotate(90deg); }
 }
 
-/* ---------- shorts ---------- */
-.shorts { position:fixed; inset:0 0 var(--nav); overflow-y:auto; scroll-snap-type:y mandatory; background:#000; scrollbar-width:none; }
-.short { position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always; }
-.short video, .short > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-.short .over { position:absolute; left:12px; right:70px; bottom:14px; text-shadow:0 1px 3px #000; }
-.short .side { position:absolute; right:8px; bottom:20px; display:flex; flex-direction:column; gap:14px; align-items:center; font-size:11px; }
-.short .side .icon { background:#0006; width:46px; height:46px; }
-body.onShorts #top { background:transparent; }
-body.onShorts .brand { visibility:hidden; }
-
 #sheet { position:fixed; inset:0; background:#0008; z-index:70; display:flex; align-items:flex-end; }
 #sheetBody { width:100%; max-height:70vh; overflow-y:auto; background:#212121; border-radius:16px 16px 0 0; padding:8px 0 calc(8px + var(--sb)); }
 #sheetBody button, #sheetBody p { display:block; width:100%; text-align:left; padding:13px 20px; }
 #sheetBody button.on { color:var(--accent); font-weight:600; }
 #toast { position:fixed; left:12px; right:12px; bottom:calc(var(--nav) + 12px); background:var(--text); color:var(--bg); border-radius:8px; padding:12px 16px; z-index:80; }
-@media (min-width:700px) { #view:not(.shortsView) .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; padding:0 12px; } }
+@media (min-width:700px) { #view .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; padding:0 12px; } }

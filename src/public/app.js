@@ -121,49 +121,8 @@ const pages = {
       <div class="meta">${c.followers != null ? short(c.followers) + ' abonnés' : ''}</div></div></div>
       <div class="pad">${subButton(c.id, c.name, c.subscribed)}</div><br>` + list(c.videos, rowCard);
   },
-  async shorts() {
-    const videos = await get('/api/shorts');
-    if (!videos.length) return '<div class="empty">Aucun Short pour le moment.</div>';
-    shortList = videos;
-    return `<div class="shorts">${videos.map((v, i) => `<div class="short" data-i="${i}">
-      <img loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="">
-      <div class="over"><b>${esc(v.channel)}</b><div class="title">${esc(v.title)}</div></div>
-      <div class="side"><button class="icon" data-act="shortLike">${ICONS.like}</button>J’aime
-      <a class="icon" href="#watch/${esc(v.id)}">${ICONS.full}</a>Détails</div></div>`).join('')}</div>`;
-  },
 };
 const subButton = (id, name, on) => `<button class="pill ${on ? '' : 'primary'}" data-act="subscribe" data-id="${esc(id)}" data-name="${esc(name)}" data-on="${on ? 1 : ''}">${on ? 'Abonné' : 'S’abonner'}</button>`;
-
-/* ---------- shorts: one video, moved to whichever slide is visible ---------- */
-let shortsObserver = null, shortVideo = null, shortHls = null, shortList = [];
-function stopShorts() {
-  shortsObserver?.disconnect();
-  shortHls?.destroy(); shortHls = null;
-  shortVideo?.pause(); shortVideo?.removeAttribute('src'); shortVideo?.remove();
-}
-function startShorts(videos) {
-  stopShorts();
-  shortVideo ||= Object.assign(document.createElement('video'), { loop: true, playsInline: true });
-  shortVideo.onclick = () => shortVideo.paused ? shortVideo.play() : shortVideo.pause();
-  let active = null;
-  shortsObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting || entry.target === active) continue;
-      active = entry.target;
-      const slide = active, v = videos[slide.dataset.i];
-      shortHls?.destroy(); shortHls = null;
-      shortVideo.pause(); shortVideo.removeAttribute('src'); shortVideo.remove();
-      get('/api/video?id=' + v.id).then(d => {
-        if (active !== slide || !slide.isConnected) return;
-        slide.querySelector('.over').before(shortVideo);
-        if (d.muxed) shortVideo.src = d.muxed;
-        else shortHls = attachSource(shortVideo, d, 0);
-        shortVideo.play().catch(() => toast('Touchez la vidéo pour la lancer'));
-      }).catch(e => toast(e.message));
-    }
-  }, { threshold: 0.6 });
-  view.querySelectorAll('.short').forEach(s => shortsObserver.observe(s));
-}
 
 /* ---------- watch page ---------- */
 function watchInfo(v) {
@@ -178,7 +137,6 @@ function watchInfo(v) {
 }
 
 async function openVideo(id) {
-  stopShorts();
   const watch = $('watch');
   watch.hidden = false;
   watch.classList.remove('mini');
@@ -256,18 +214,14 @@ async function route(force) {
   const hash = location.hash || '#home';
   miniPlayer();
   // coming back from the player: keep the list and its scroll position
-  if (!force && hash === lastList && view.dataset.hash === hash && page !== 'shorts') return;
+  if (!force && hash === lastList && view.dataset.hash === hash) return;
   lastList = hash;
   render(page, arg);
 }
 
 async function render(page, arg) {
   const seq = ++renderSeq;
-  stopShorts();
   view.dataset.hash = '';
-  document.body.classList.toggle('onShorts', page === 'shorts');
-  view.classList.toggle('shortsView', page === 'shorts');
-  if (page === 'shorts' && current) closeVideo();
   for (const a of $('tabs').children) a.classList.toggle('active', a.dataset.tab === page);
   if (page !== 'search') $('searchForm').hidden = true;
   view.innerHTML = '<div class="loading"></div>';
@@ -276,7 +230,6 @@ async function render(page, arg) {
     const html = await pages[page](arg);
     if (seq !== renderSeq) return;
     view.innerHTML = html;
-    if (page === 'shorts' && html.includes('class="shorts"')) startShorts(shortList);
     view.dataset.hash = lastList;
   } catch (e) {
     if (seq === renderSeq) view.innerHTML = `<div class="empty">${esc(e.message)}<br><button class="pill" data-act="reload">Réessayer</button></div>`;
@@ -290,7 +243,6 @@ const actions = {
   desc: el => el.classList.toggle('open'),
   async like(el) { await post('/api/like', { video: current, on: !current.liked }); current.liked = !current.liked; el.classList.toggle('on', current.liked); },
   async later(el) { await post('/api/later', { video: current, on: !current.later }); current.later = !current.later; el.classList.toggle('on', current.later); toast(current.later ? 'Ajoutée' : 'Retirée'); },
-  async shortLike(el) { await post('/api/like', { video: shortList[el.closest('.short').dataset.i], on: !el.classList.contains('on') }); el.classList.toggle('on'); },
   async subscribe(el) {
     const on = !el.dataset.on;
     await post('/api/subscribe', { id: el.dataset.id, name: el.dataset.name, on });
@@ -333,10 +285,9 @@ $('account').onclick = async () => {
   if (!me.oauth) return toast('Connexion Google non configurée sur le serveur');
   if (!me.google) return void (location.href = '/auth/login');
   if (!me.account?.avatar) { me = await get('/api/me').catch(() => me); showAccount(); }
-  const { name, email, avatar: url, channelId } = me.account || {};
+  const { name, email, avatar: url } = me.account || {};
   $('sheetBody').innerHTML = `<div class="accountHead">${avatar(name || email, url)}<div>
     ${name ? `<b>${esc(name)}</b>` : ''}<div class="meta">${esc(email)}</div></div></div>
-    ${channelId ? `<button data-go="#channel/${esc(channelId)}">Voir ma chaîne</button>` : ''}
     <button data-go="#library">Vous</button><button data-go="logout">Se déconnecter de cet appareil</button>`;
   $('sheet').hidden = false;
 };

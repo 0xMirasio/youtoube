@@ -25,3 +25,10 @@ Icône de profil : photo du compte dans l'en-tête ; au toucher, photo, nom, adr
 
 - Une vidéo refusée affiche la raison sur le lecteur au lieu d'un écran noir.
 - Cookies YouTube facultatifs (`data/youtube_cookies.txt`), utilisés seulement pour lire les vidéos.
+
+## 1.0.4
+
+- Onglet Shorts supprimé, ainsi que « Voir ma chaîne » dans le menu du profil.
+- Accueil différent des abonnements : recommandations YouTube si des cookies de compte sont installés,
+  sinon sélection aléatoire (tendances, chaînes regardées, thèmes).
+- `scripts/get_cookies.py` : export des cookies YouTube de Firefox (local ou VPS).
