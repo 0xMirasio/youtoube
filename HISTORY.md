@@ -1,0 +1,14 @@
+# YouTOUbe — historique des versions
+
+## 1.0.0
+
+Première version, en local (Docker, SQLite).
+
+- Application web mobile installable sur l'écran d'accueil (manifest, mode plein écran sans barre d'adresse).
+- Interface type appli vidéo : Accueil, Shorts, Abonnements, Vous, recherche, pages chaîne et playlist, mini-lecteur.
+- Lecteur intégré : double tap ±10 s, appui long ×2, plein écran, choix qualité et vitesse, sous-titres,
+  chapitres, reprise de lecture, lecture automatique, image dans l'image, contrôles écran verrouillé.
+- Sans publicité : les flux vidéo sont lus directement (yt-dlp) sans le lecteur YouTube, et les segments
+  sponsorisés sont sautés (SponsorBlock).
+- Connexion Google (OAuth) mémorisée : abonnements, playlists, vidéos aimées, j'aime et abonnement.
+  Sans compte configuré, abonnements et favoris sont enregistrés localement.

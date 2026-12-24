@@ -1,0 +1,7 @@
+.git
+data
+*.secret
+.env
+**/__pycache__
+**/*.pyc
+todo.md

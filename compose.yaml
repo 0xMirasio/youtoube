@@ -1,0 +1,15 @@
+services:
+  youtoube:
+    build:
+      context: .
+    container_name: youtoube
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4190:4190"
+    environment:
+      - PUBLIC_URL=${PUBLIC_URL:-http://localhost:4190}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - ALLOWED_EMAIL=${ALLOWED_EMAIL:-}
+    volumes:
+      - ./data:/app/data

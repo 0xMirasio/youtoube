@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YouTOUbe">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+<title>YouTOUbe</title>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#home"><img src="/icons/icon-192.png" alt="">YouTOUbe<small id="version"></small></a>
+  <button id="searchBtn" class="icon" aria-label="Rechercher" data-icon="search"></button>
+  <button id="account" class="icon" aria-label="Compte" data-icon="user"></button>
+  <form id="searchForm" hidden>
+    <button type="button" class="icon" id="searchBack" aria-label="Retour" data-icon="back"></button>
+    <input id="q" type="search" placeholder="Rechercher" enterkeyhint="search" autocomplete="off">
+  </form>
+</header>
+<main id="view"></main>
+
+<section id="watch" hidden>
+  <div id="player">
+    <video id="video" playsinline webkit-playsinline preload="auto"></video>
+    <div id="cue"></div>
+    <div id="gesture"></div>
+    <div id="rippleL" class="ripple left"></div><div id="rippleR" class="ripple right"></div>
+    <div id="rate2" hidden>2× ▶▶</div>
+    <div id="spinner" hidden></div>
+    <div id="controls">
+      <div class="row head">
+        <button class="icon" id="minimize" aria-label="Réduire" data-icon="down"></button>
+        <span class="grow"></span>
+        <button class="icon" id="cc" aria-label="Sous-titres" data-icon="cc"></button>
+        <button class="icon" id="pip" aria-label="Image dans l'image" data-icon="pip"></button>
+        <button class="icon" id="settings" aria-label="Réglages" data-icon="gear"></button>
+      </div>
+      <div class="row center">
+        <button class="icon big" id="prev" aria-label="Précédente" data-icon="prev"></button>
+        <button class="icon huge" id="play" aria-label="Lecture" data-icon="play"></button>
+        <button class="icon big" id="next" aria-label="Suivante" data-icon="next"></button>
+      </div>
+      <div class="row foot">
+        <span id="time">0:00</span><span id="chapter"></span><span class="grow"></span>
+        <button class="icon" id="full" aria-label="Plein écran" data-icon="full"></button>
+      </div>
+    </div>
+    <div id="bar"><div class="track"><i id="buffered"></i><i id="played"></i><span id="marks"></span></div><b id="knob"></b></div>
+    <div id="skipped" hidden></div>
+  </div>
+  <div id="mini">
+    <div id="miniText"></div>
+    <button class="icon" id="miniPlay" aria-label="Lecture" data-icon="pause"></button>
+    <button class="icon" id="miniClose" aria-label="Fermer" data-icon="close"></button>
+  </div>
+  <div id="details"></div>
+</section>
+
+<nav id="tabs">
+  <a href="#home" data-tab="home"><i data-icon="home"></i>Accueil</a>
+  <a href="#shorts" data-tab="shorts"><i data-icon="bolt"></i>Shorts</a>
+  <a href="#subs" data-tab="subs"><i data-icon="subs"></i>Abonnements</a>
+  <a href="#library" data-tab="library"><i data-icon="user"></i>Vous</a>
+</nav>
+
+<div id="sheet" hidden><div id="sheetBody"></div></div>
+<div id="toast" hidden></div>
+<script src="/hls.min.js"></script>
+<script src="/player.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

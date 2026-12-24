@@ -1,0 +1,7 @@
+vps.secret
+*.secret
+data/
+__pycache__/
+*.pyc
+.env
+todo.md
