@@ -1,4 +1,4 @@
-"""YouTOUbe: single-user, ad-free mobile video web app."""
+"""Youtoube: single-user, ad-free mobile video web app."""
 import base64, gzip, hashlib, ipaddress, json, mimetypes, os, re, secrets, sqlite3, struct, threading, time
 import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -727,5 +727,5 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     init_db()
-    print(f"YouTOUbe {VERSION} on port {PORT} (Google sign-in: {'on' if OAUTH else 'off'})")
+    print(f"Youtoube {VERSION} on port {PORT} (Google sign-in: {'on' if OAUTH else 'off'})")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

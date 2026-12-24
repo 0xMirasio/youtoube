@@ -1,4 +1,4 @@
-# YouTOUbe — historique des versions
+# Youtoube — historique des versions
 
 ## 1.0.0
 
@@ -12,3 +12,7 @@ Première version, en local (Docker, SQLite).
   sponsorisés sont sautés (SponsorBlock).
 - Connexion Google (OAuth) mémorisée : abonnements, playlists, vidéos aimées, j'aime et abonnement.
   Sans compte configuré, abonnements et favoris sont enregistrés localement.
+
+## 1.0.1
+
+Nom affiché corrigé : « Youtoube ».
