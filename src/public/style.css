@@ -52,6 +52,9 @@ body.hasMini #view { padding-bottom:calc(var(--nav) + 60px); }
 h2 { font-size:17px; padding:16px 12px 4px; }
 .empty { padding:48px 24px; text-align:center; color:var(--dim); }
 .empty .pill { margin-top:16px; }
+#account .avatar { width:28px; height:28px; font-size:13px; }
+.accountHead { display:flex; gap:14px; align-items:center; padding:12px 20px 14px; border-bottom:1px solid #fff2; overflow-wrap:anywhere; }
+.accountHead .avatar { width:48px; height:48px; font-size:20px; }
 .channelHead { display:flex; gap:14px; align-items:center; padding:16px 12px; }
 .channelHead .avatar { width:72px; height:72px; font-size:28px; }
 .loading { padding:40px; display:flex; justify-content:center; }

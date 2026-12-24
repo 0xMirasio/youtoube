@@ -324,17 +324,36 @@ $('searchForm').onsubmit = e => {
   const q = $('q').value.trim();
   if (q) { $('q').blur(); location.hash = '#search/' + encodeURIComponent(q); }
 };
-$('account').onclick = () => {
+function showAccount() {
+  const url = me.account?.avatar;
+  $('account').innerHTML = !me.google ? ICONS.user : avatar(me.account?.name || me.account?.email, url);
+}
+$('account').onclick = async () => {
   if (!me.oauth) return toast('Connexion Google non configurée sur le serveur');
   if (!me.google) return void (location.href = '/auth/login');
-  sheet([['Se déconnecter de cet appareil', 1]], null, async () => { await post('/api/logout'); location.reload(); });
+  if (!me.account?.avatar) { me = await get('/api/me').catch(() => me); showAccount(); }
+  const { name, email, avatar: url, channelId } = me.account || {};
+  $('sheetBody').innerHTML = `<div class="accountHead">${avatar(name || email, url)}<div>
+    ${name ? `<b>${esc(name)}</b>` : ''}<div class="meta">${esc(email)}</div></div></div>
+    ${channelId ? `<button data-go="#channel/${esc(channelId)}">Voir ma chaîne</button>` : ''}
+    <button data-go="#library">Vous</button><button data-go="logout">Se déconnecter de cet appareil</button>`;
+  $('sheet').hidden = false;
 };
+$('sheet').addEventListener('click', async e => {
+  const go = e.target.closest('[data-go]')?.dataset.go;
+  if (!go) return;
+  $('sheet').hidden = true;
+  if (go !== 'logout') return void (location.hash = go);
+  await post('/api/logout').catch(err => toast(err.message));
+  location.reload();
+});
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = ICONS[el.dataset.icon];
 
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   me = await get('/api/me').catch(() => ({}));
   $('version').textContent = me.version ? 'v' + me.version : '';
+  showAccount();
   if (!me.authorized) {
     // automatic connection: go straight to Google on first launch (once, to avoid loops)
     view.innerHTML = `<div class="empty">${me.oauth ? 'Connectez-vous pour continuer.<br><a class="pill primary" href="/auth/login">Se connecter avec Google</a>' : 'Accès refusé : configurez la connexion Google sur le serveur.'}</div>`;

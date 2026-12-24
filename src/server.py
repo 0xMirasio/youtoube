@@ -153,6 +153,22 @@ def api_card(item):
                 views=item.get("statistics", {}).get("viewCount"), published=s.get("publishedAt"))
 
 
+def account():
+    """Signed-in email, with the channel's name and picture when the API answers."""
+    def load():
+        items = api("channels", {"part": "snippet", "mine": "true"}).get("items", [])
+        if not items:
+            return {}
+        snippet = items[0]["snippet"]
+        return {"name": snippet["title"], "avatar": snippet["thumbnails"]["default"]["url"],
+                "channelId": items[0]["id"]}
+    try:
+        data = cached("account", 3600, load)
+    except Exception:
+        data = {}
+    return {"email": kv_get("owner"), **data}
+
+
 # ---------------------------------------------------------------- catalogue
 def card(vid, title, channel=None, channel_id=None, duration=None, views=None, published=None, short=False):
     return {"id": vid, "title": title, "channel": channel, "channelId": channel_id, "duration": duration,
@@ -641,8 +657,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True, "version": VERSION})
         if path == "/api/me":
             ok = self.authorized()
-            return self.send(200, {"version": VERSION, "oauth": OAUTH, "authorized": ok,
-                                   "google": ok and bool(kv_get("tokens"))})
+            google = ok and bool(kv_get("tokens"))
+            return self.send(200, {"version": VERSION, "oauth": OAUTH, "authorized": ok, "google": google,
+                                   "account": account() if google else None})
         if path.startswith("/auth/"):
             return self.auth(path, query)
         if not path.startswith(("/api/", "/stream/", "/hls/", "/vtt/")):

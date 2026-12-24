@@ -16,3 +16,7 @@ Première version, en local (Docker, SQLite).
 ## 1.0.1
 
 Nom affiché corrigé : « Youtoube ».
+
+## 1.0.2
+
+Icône de profil : photo du compte dans l'en-tête ; au toucher, photo, nom, adresse Gmail, accès à la chaîne et déconnexion.
