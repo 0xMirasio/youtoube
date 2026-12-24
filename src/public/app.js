@@ -205,6 +205,7 @@ async function openVideo(id) {
   } catch (e) {
     if (current?.id !== id) return;
     current = null;
+    $('cue').textContent = e.message;  // visible on the player, not only below it
     $('details').innerHTML = `<div class="empty">${esc(e.message)}<br><button class="pill" data-act="retry" data-id="${esc(id)}">Réessayer</button></div>`;
   }
 }

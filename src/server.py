@@ -12,6 +12,7 @@ import yt_dlp
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "src" / "public"
 DB_PATH = ROOT / "data" / "youtoube.sqlite3"
+COOKIES = ROOT / "data" / "youtube_cookies.txt"  # optional, Netscape format
 VERSION = re.findall(r"^## (\d+\.\d+\.\d+)", (ROOT / "HISTORY.md").read_text("utf-8"), re.M)[-1]
 PORT = int(os.environ.get("PORT", 4190))
 PUBLIC_URL = os.environ.get("PUBLIC_URL", f"http://localhost:{PORT}").rstrip("/")
@@ -307,7 +308,9 @@ def comments(vid):
 
 # ---------------------------------------------------------------- playback
 def info(vid):
-    return cached("info:" + vid, 3 * 3600, lambda: ydl("https://www.youtube.com/watch?v=" + vid))
+    # Account cookies are only used here, for videos: never for search or feeds.
+    opts = {"cookiefile": str(COOKIES)} if COOKIES.is_file() else {}
+    return cached("info:" + vid, 3 * 3600, lambda: ydl("https://www.youtube.com/watch?v=" + vid, **opts))
 
 
 def direct(f):
@@ -714,7 +717,10 @@ class Handler(BaseHTTPRequestHandler):
         except HttpError as e:
             self.send(e.status, {"error": str(e)})
         except yt_dlp.utils.DownloadError as e:
-            self.send(502, {"error": re.sub(r"\x1b\[[\d;]*m|^ERROR: ", "", str(e))[:300]})
+            message = re.sub(r"\x1b\[[\d;]*m|^ERROR: ", "", str(e))[:300]
+            if "not a bot" in message:
+                message = "YouTube bloque ce serveur (vérification anti-robot) : des cookies YouTube valides sont nécessaires."
+            self.send(502, {"error": message})
         except Exception as e:
             print(f"error on {self.path}: {e!r}")
             self.send(500, {"error": "Erreur serveur"})

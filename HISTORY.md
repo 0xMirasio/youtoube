@@ -20,3 +20,8 @@ Nom affiché corrigé : « Youtoube ».
 ## 1.0.2
 
 Icône de profil : photo du compte dans l'en-tête ; au toucher, photo, nom, adresse Gmail, accès à la chaîne et déconnexion.
+
+## 1.0.3
+
+- Une vidéo refusée affiche la raison sur le lecteur au lieu d'un écran noir.
+- Cookies YouTube facultatifs (`data/youtube_cookies.txt`), utilisés seulement pour lire les vidéos.

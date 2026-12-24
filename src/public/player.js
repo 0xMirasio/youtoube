@@ -76,6 +76,7 @@ const Player = (() => {
     save();
     if (hls) hls.destroy();
     hls = null; data = null;
+    $('cue').textContent = '';
     video.removeAttribute('src'); video.load();
     exitFull();
   }
